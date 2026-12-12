@@ -19,6 +19,8 @@ import {
 
 export const config = { path: '/api/donate' };
 
+const PAYMENT_METHOD_TYPES = ['card'];
+
 let stripeClient = null;
 let monthlyProductId = process.env.STRIPE_MONTHLY_PRODUCT_ID || null;
 
@@ -126,7 +128,10 @@ async function createOneTimeGift(gift, customer) {
     receipt_email: gift.donor.email,
     description: giftDescription(gift),
     metadata: giftMetadata(gift),
-    automatic_payment_methods: { enabled: true },
+    // Cards only (Apple Pay and Google Pay ride along with cards). Adding
+    // 'us_bank_account', 'cashapp' or 'link' here would offer those methods
+    // too, once enabled in the Stripe dashboard.
+    payment_method_types: PAYMENT_METHOD_TYPES,
   });
   return { mode: 'payment', clientSecret: intent.client_secret, paymentIntentId: intent.id };
 }
@@ -145,7 +150,10 @@ async function createMonthlyGift(gift, customer) {
       },
     }],
     payment_behavior: 'default_incomplete',
-    payment_settings: { save_default_payment_method: 'on_subscription' },
+    payment_settings: {
+      save_default_payment_method: 'on_subscription',
+      payment_method_types: PAYMENT_METHOD_TYPES,
+    },
     description: giftDescription(gift),
     metadata: giftMetadata(gift),
   });

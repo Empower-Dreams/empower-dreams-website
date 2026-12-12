@@ -240,6 +240,7 @@
   };
 
   async function mountPayment(data) {
+    var hasPhone = !!(state.pending && state.pending.gift.donor.phone.trim());
     if (state.paymentElement) {
       state.paymentElement.destroy();
       state.paymentElement = null;
@@ -252,7 +253,9 @@
     state.paymentElement = state.elements.create('payment', {
       layout: 'tabs',
       // We already collected these on step 1 and pass them at confirmation.
-      fields: { billingDetails: { name: 'never', email: 'never', phone: 'never', address: 'never' } },
+      // Phone is optional on our form; when it is blank Stripe may ask for it
+      // itself if a payment method needs one.
+      fields: { billingDetails: { name: 'never', email: 'never', phone: hasPhone ? 'never' : 'auto', address: 'never' } },
       terms: { card: 'never' }
     });
     state.paymentElement.mount(els.paymentElement);
@@ -288,14 +291,20 @@
     var returnUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '')
       + 'donate-thank-you.html?mode=' + encodeURIComponent(state.pending.result.mode);
 
-    var result = await state.stripe.confirmPayment({
-      elements: state.elements,
-      confirmParams: {
-        return_url: returnUrl,
-        receipt_email: donor.email,
-        payment_method_data: { billing_details: billing }
-      }
-    });
+    var result;
+    try {
+      result = await state.stripe.confirmPayment({
+        elements: state.elements,
+        confirmParams: {
+          return_url: returnUrl,
+          receipt_email: donor.email,
+          payment_method_data: { billing_details: billing }
+        }
+      });
+    } catch (err) {
+      console.error('donate: confirmPayment threw', err);
+      result = { error: { message: 'Something went wrong while starting the payment. Please try again, or contact us if it keeps happening.' } };
+    }
     // On success Stripe has already redirected to the thank-you page.
     if (result && result.error) {
       showError(els.payError, result.error.message || 'Your payment could not be completed. Please check your card details and try again.');

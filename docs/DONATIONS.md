@@ -1,6 +1,6 @@
 # Online giving on empowerdreams.org: how it works and how to run it
 
-Version: 2026-12-12
+Version: 2026-12-12 rev 2
 
 The donate page takes gifts directly through Stripe. There is no Jotform or other
 form service in the path any more. This guide covers how the pieces fit together,
@@ -53,7 +53,12 @@ record.
    get a receipt automatically. Under **Settings > Billing > Subscriptions and emails**,
    turn on emails for successful and failed recurring payments so monthly donors are
    covered too.
-4. Optional but recommended: apply for Stripe's **nonprofit rate** (2.2% + 30¢
+4. **Settings > Payment methods.** Turn **Link** off. Link is Stripe's one-click wallet;
+   when it is on, the card step on our page grows a "Save my information for faster
+   checkout" box with email and phone fields and a "Bank" tab with a cash-back badge,
+   which clutters the giving experience. With Link off the card step shows only the card
+   fields, plus Apple Pay or Google Pay on devices that have them.
+5. Optional but recommended: apply for Stripe's **nonprofit rate** (2.2% + 30¢
    instead of 2.9% + 30¢). If approved, set `STRIPE_FEE_PERCENT=2.2` in Netlify so
    the "cover processing fees" math matches.
 
@@ -95,6 +100,8 @@ test cards. `4242 4242 4242 4242`, any future expiry, any CVC, any ZIP succeeds;
 ### Test checklist
 
 Run this before go-live and again after any change to the donate page or function.
+First run completed 2026-12-12 in Stripe test mode: items 1 through 7 passed (item 8
+depends on the dashboard email settings in section 3.1).
 
 1. **One-time gift, no fee cover.** $25, Where Most Needed. Stripe test dashboard shows
    a $25.00 payment with description "One-time gift to Empower Dreams — Where Most Needed".
@@ -159,6 +166,11 @@ Do these in order, and only after section 5 is complete.
 5. Record the change in the ThirdPartyRelationships spreadsheet.
 
 ## 8. Known limits and possible next steps
+
+- The page accepts **cards only** (with Apple Pay and Google Pay). Bank transfers (ACH),
+  Cash App Pay and Amazon Pay can be offered later by adding them to
+  `PAYMENT_METHOD_TYPES` in `netlify/functions/donate.mjs` and enabling them in the Stripe
+  dashboard. ACH has lower fees but adds a bank-verification step for the donor.
 
 - Customers are matched by email, so a donor who uses two email addresses gets two
   Customer records. Merge them in Stripe if it matters.
