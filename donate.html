@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="pages.css">
+    <script src="https://js.stripe.com/v3/"></script>
 </head>
 <body>
     <!-- Navigation -->
@@ -89,19 +90,106 @@
                     <p class="donate-thankyou">Thank you for your support. Giving can be set to monthly recurring or a one-time gift.</p>
                 </div>
 
-                <!-- Donation Form -->
+                <!-- Donation Form (Stripe, via netlify/functions/donate.mjs) -->
                 <div class="donate-form-wrapper">
                     <div class="donate-form-card">
                         <h3>Make Your Gift</h3>
-                        <!-- Replace this iframe src with the actual JotForm URL -->
-                        <iframe
-                            id="JotFormIFrame-233186577161158"
-                            title="Donation Form"
-                            src="https://form.jotform.com/233186577161158"
-                            style="width: 100%; min-height: 700px; border: none;"
-                            scrolling="yes"
-                            loading="lazy">
-                        </iframe>
+
+                        <div class="df-notice" id="dfUnavailable" hidden>
+                            <p>Online giving is temporarily unavailable. Please try again shortly, or <a href="mailto:info@empowerdreams.org">contact us</a> to give by check.</p>
+                        </div>
+                        <noscript>
+                            <div class="df-notice"><p>Online giving needs JavaScript enabled. Please enable it, or <a href="mailto:info@empowerdreams.org">contact us</a> to give by check.</p></div>
+                        </noscript>
+
+                        <form id="donateForm" class="donate-form" novalidate hidden>
+                            <!-- Step 1: the gift and the donor -->
+                            <fieldset class="df-step" id="dfStepGift">
+                                <div class="df-field">
+                                    <span class="df-label">Donation frequency</span>
+                                    <div class="df-segmented" role="radiogroup" aria-label="Donation frequency">
+                                        <label><input type="radio" name="frequency" value="one-time" checked><span>One-time</span></label>
+                                        <label><input type="radio" name="frequency" value="monthly"><span>Monthly</span></label>
+                                    </div>
+                                </div>
+
+                                <div class="df-field">
+                                    <label class="df-label" for="dfDesignation">Your giving designation</label>
+                                    <select id="dfDesignation" name="designation" required></select>
+                                    <input type="text" id="dfDesignationDetail" name="designationDetail" class="df-detail" placeholder="Which project or partner?" maxlength="200" hidden>
+                                </div>
+
+                                <div class="df-field">
+                                    <span class="df-label">Donation amount</span>
+                                    <div class="df-amounts" id="dfAmounts" role="group" aria-label="Suggested amounts"></div>
+                                    <div class="df-amount-input">
+                                        <span class="df-currency">$</span>
+                                        <input type="text" id="dfAmount" name="amount" inputmode="decimal" placeholder="Other amount" autocomplete="off" aria-label="Donation amount in dollars">
+                                    </div>
+                                </div>
+
+                                <label class="df-check">
+                                    <input type="checkbox" id="dfCoverFees" name="coverFees">
+                                    <span>I'd like to cover the processing fees so 100% of my gift reaches the ministry <em id="dfFeeNote"></em></span>
+                                </label>
+
+                                <h4 class="df-subhead">Your information</h4>
+                                <div class="df-field">
+                                    <label class="df-label" for="dfName">Full name</label>
+                                    <input type="text" id="dfName" name="name" autocomplete="name" required>
+                                </div>
+                                <div class="df-row">
+                                    <div class="df-field">
+                                        <label class="df-label" for="dfEmail">Email <small>(for your receipt)</small></label>
+                                        <input type="email" id="dfEmail" name="email" autocomplete="email" required>
+                                    </div>
+                                    <div class="df-field">
+                                        <label class="df-label" for="dfPhone">Phone <small>(optional)</small></label>
+                                        <input type="tel" id="dfPhone" name="phone" autocomplete="tel">
+                                    </div>
+                                </div>
+                                <div class="df-field">
+                                    <label class="df-label" for="dfLine1">Mailing address <small>(for your year-end statement)</small></label>
+                                    <input type="text" id="dfLine1" name="line1" autocomplete="address-line1" placeholder="Street address" required>
+                                    <input type="text" id="dfLine2" name="line2" autocomplete="address-line2" placeholder="Apt, suite, etc. (optional)" class="df-stack">
+                                </div>
+                                <div class="df-row df-row-3">
+                                    <div class="df-field">
+                                        <label class="df-label" for="dfCity">City</label>
+                                        <input type="text" id="dfCity" name="city" autocomplete="address-level2" required>
+                                    </div>
+                                    <div class="df-field">
+                                        <label class="df-label" for="dfState">State</label>
+                                        <input type="text" id="dfState" name="state" autocomplete="address-level1">
+                                    </div>
+                                    <div class="df-field">
+                                        <label class="df-label" for="dfPostal">ZIP</label>
+                                        <input type="text" id="dfPostal" name="postal_code" autocomplete="postal-code" required>
+                                    </div>
+                                </div>
+                                <div class="df-field">
+                                    <label class="df-label" for="dfCountry">Country</label>
+                                    <select id="dfCountry" name="country" autocomplete="country"></select>
+                                </div>
+
+                                <div class="df-error" id="dfError" role="alert" hidden></div>
+                                <button type="submit" class="btn btn-primary btn-large df-submit" id="dfContinue">Continue to payment</button>
+                                <p class="df-secure">Secure giving powered by Stripe. Card details are entered on the next step and never pass through our website.</p>
+                            </fieldset>
+
+                            <!-- Step 2: payment -->
+                            <fieldset class="df-step" id="dfStepPay" hidden>
+                                <div class="df-summary">
+                                    <div id="dfSummary"></div>
+                                    <button type="button" class="df-link" id="dfEdit">Edit gift</button>
+                                </div>
+                                <div id="dfPaymentElement" class="df-payment-element"></div>
+                                <div class="df-error" id="dfPayError" role="alert" hidden></div>
+                                <button type="submit" class="btn btn-primary btn-large df-submit" id="dfGive">Give</button>
+                                <p class="df-secure" id="dfRecurringNote" hidden>Your card will be charged this amount each month. You may stop at any time by <a href="mailto:info@empowerdreams.org">contacting us</a>.</p>
+                                <p class="df-secure">Secure giving powered by Stripe.</p>
+                            </fieldset>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -169,5 +257,6 @@
     </footer>
 
     <script src="main.js"></script>
+    <script src="donate.js"></script>
 </body>
 </html>
