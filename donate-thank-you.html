@@ -158,7 +158,9 @@
         detail.textContent = 'You are now giving monthly. Your card will be charged on this date each month. To change or stop your monthly gift at any time, just email info@empowerdreams.org.';
       }
       if (!secret || !window.Stripe) return;
-      fetch('/api/donate').then(function (r) { return r.ok ? r.json() : null; }).then(function (cfg) {
+      // Same choice as in donate.js: the public site goes through /api/give.
+      var givingApi = /(^|\.)empowerdreams\.org$/.test(window.location.hostname) ? '/api/give' : '/api/donate';
+      fetch(givingApi).then(function (r) { return r.ok ? r.json() : null; }).then(function (cfg) {
         if (!cfg) return;
         return window.Stripe(cfg.publishableKey).retrievePaymentIntent(secret).then(function (res) {
           var pi = res && res.paymentIntent;

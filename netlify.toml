@@ -10,6 +10,17 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Donations from the public site. Two Netlify projects build this repository:
+# "empower-dreams-website" serves empowerdreams.org, and "empowerdreams" (the
+# stopacar29 team) holds the Stripe keys. This passes gift requests from the
+# first to the second, so the donor only ever sees empowerdreams.org.
+# See docs/DONATIONS.md section 3.2.
+[[redirects]]
+  from = "/api/give"
+  to = "https://empowerdreams.netlify.app/api/donate"
+  status = 200
+  force = true
+
 # Keep repository plumbing out of the published site.
 [[redirects]]
   from = "/netlify/*"

@@ -1,7 +1,7 @@
 /* Donate page: our own form, Stripe's embedded card fields.
  *
  * Step 1 collects the gift (frequency, designation, amount, fee cover) and the
- * donor. Posting it to /api/donate (netlify/functions/donate.mjs) creates the
+ * donor. Posting it to the giving API (netlify/functions/donate.mjs) creates the
  * Stripe payment or subscription and returns a client secret. Step 2 mounts
  * Stripe's Payment Element with that secret, styled to match the site, and
  * confirms the payment. Stripe then redirects to donate-thank-you.html.
@@ -11,6 +11,12 @@
 
   var form = document.getElementById('donateForm');
   if (!form) return;
+
+  // empowerdreams.org passes gifts through /api/give to the Netlify project that
+  // holds the Stripe keys (see netlify.toml). Everywhere else (local testing,
+  // netlify.app previews) uses its own function, so a test page can never reach
+  // the live keys. donate-thank-you.html has the same line.
+  var GIVING_API = /(^|\.)empowerdreams\.org$/.test(window.location.hostname) ? '/api/give' : '/api/donate';
 
   var $ = function (id) { return document.getElementById(id); };
   var els = {
@@ -197,7 +203,7 @@
 
     setBusy(els.continueBtn, true, 'Preparing secure payment…');
     try {
-      var res = await fetch('/api/donate', {
+      var res = await fetch(GIVING_API, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(gift)
@@ -335,7 +341,7 @@
 
   async function init() {
     try {
-      var res = await fetch('/api/donate', { headers: { accept: 'application/json' } });
+      var res = await fetch(GIVING_API, { headers: { accept: 'application/json' } });
       if (!res.ok) throw new Error('config ' + res.status);
       var config = await res.json();
       if (!window.Stripe) throw new Error('Stripe.js did not load');

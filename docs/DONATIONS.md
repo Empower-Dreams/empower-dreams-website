@@ -1,6 +1,6 @@
 # Online giving on empowerdreams.org: how it works and how to run it
 
-Version: 2026-12-12 rev 2
+Version: 2026-12-12 rev 3
 
 The donate page takes gifts directly through Stripe. There is no Jotform or other
 form service in the path any more. This guide covers how the pieces fit together,
@@ -12,7 +12,7 @@ what has to be set up before it goes live, how to test it, and how to retire Jot
 |---|---|---|
 | Donate page | `donate.html` | The form in the site's own design: frequency, designation, amount, cover-fees, donor details. |
 | Page script | `donate.js` | Runs the two-step flow and shows Stripe's embedded card fields (Payment Element), styled to match the site. |
-| Serverless function | `netlify/functions/donate.mjs` | Served at `/api/donate`. Creates the Stripe payment (one-time) or subscription (monthly) and returns the secret the page needs. |
+| Serverless function | `netlify/functions/donate.mjs` | Served at `/api/donate`, and reached from empowerdreams.org through `/api/give` (section 3.2). Creates the Stripe payment (one-time) or subscription (monthly) and returns the secret the page needs. |
 | Shared logic | `netlify/lib/donate-helpers.mjs` | Validation, fee gross-up, metadata. Unit-tested by `npm test`. |
 | Thank-you page | `donate-thank-you.html` | Where Stripe sends the donor after payment. Shows the amount and designation. |
 | Netlify config | `netlify.toml` | Tells Netlify where the function lives and keeps repository plumbing off the public site. |
@@ -64,8 +64,20 @@ record.
 
 ### 3.2 Netlify
 
-The function needs these environment variables on the Netlify site that serves
-empowerdreams.org (**Site configuration > Environment variables**):
+Two Netlify projects build this repository, and both rebuild on every merge to `main`:
+
+| Project | Netlify team | Role |
+|---|---|---|
+| `empower-dreams-website` | Sedoro (Paul has no access) | Serves empowerdreams.org |
+| `empowerdreams` | stopacar29's team (sign in to Netlify with GitHub **stopacar29**) | Holds the Stripe keys and creates the payments |
+
+On empowerdreams.org the donate page calls `/api/give`. A rule in `netlify.toml`
+passes that request to `https://empowerdreams.netlify.app/api/donate`, where the keys
+are. The donor only ever sees empowerdreams.org. **Do not delete or rename the
+`empowerdreams` project: online giving stops if it goes away.**
+
+Set these on the `empowerdreams` project (**Project configuration > Environment
+variables**):
 
 | Variable | Required | Value |
 |---|---|---|
@@ -75,12 +87,16 @@ empowerdreams.org (**Site configuration > Environment variables**):
 | `STRIPE_FEE_FIXED_CENTS` | no | defaults to 30 |
 | `STRIPE_MONTHLY_PRODUCT_ID` | no | leave unset; the function creates a "Monthly Gift" product the first time it needs one |
 
+Mark the secret key as containing a secret value, and give both keys a value for the
+**Production** deploy context only, so preview builds never hold live keys. A changed
+variable takes effect at the next deploy.
+
 Until both required keys are set, the donate page shows a polite "temporarily
 unavailable" notice instead of the form. Nothing breaks, but no gifts can be taken.
 
-As of 2026-12-12 the Netlify account that owns the site had not been identified
-(it is not Paul's login). Whoever has it must add the variables, or add Paul as a
-team member so he can.
+If Paul later gets access to the Sedoro project, the keys can move there: set them on
+that project, then change `/api/give` to `/api/donate` in `donate.js` and
+`donate-thank-you.html` and remove the rule from `netlify.toml`.
 
 ## 4. Testing locally
 
@@ -123,9 +139,11 @@ depends on the dashboard email settings in section 3.1).
 
 ## 5. Going live
 
-1. Merge the PR to the org repo's `main`. Netlify builds, installs the Stripe library,
-   deploys the function, and publishes the page within a few minutes.
-2. Confirm the environment variables in section 3.2 are set to **live** keys.
+1. Set the **live** keys on the `empowerdreams` project (section 3.2). Do this before
+   merging, or the donate page shows the "temporarily unavailable" notice.
+2. Merge the PR to the org repo's `main`. Both Netlify projects build, install the Stripe
+   library and publish within a few minutes. Then open <https://empowerdreams.org/donate>
+   and check that the form appears.
 3. Make one real $1 gift each way (one-time and monthly), confirm both in the live
    Stripe dashboard, then refund the one-time gift and cancel the test subscription
    from the dashboard.
