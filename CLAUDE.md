@@ -10,8 +10,9 @@ donate page.
   and merges all happen here. `stopacar29` and Brent (`IHR2026`) are contributors.
 - **`Empower-Dreams/empower-dreams-website` is the old org repo** (`upstream`). Do not open pull
   requests there. It matters only because the live site still builds from its `main`.
-- **Merging to `origin/main` does not publish.** Until the domain moves to Paul's own Netlify
-  project, publishing is a separate step that needs Paul's explicit yes each time.
+- **Merging to `origin/main` updates the live giving service at once** (Netlify project
+  `empowerdreams`), **but not the public pages.** Until the domain moves to that project, publishing
+  the pages is a separate step that needs Paul's explicit yes each time.
   Steps: [DEPLOYMENT-INSTRUCTIONS.md](DEPLOYMENT-INSTRUCTIONS.md).
 - Do not plan around Brent changing GitHub or Netlify settings.
 
@@ -22,7 +23,7 @@ donate page.
   `--repo`, `gh` may pick the org repo.)
 - Before any `git commit`, show `git status` and the diff, and wait for Paul's go-ahead.
 - Never force-push.
-- Treat the org repo's `main` as production: there is no staging site.
+- Treat both `main` branches as production: there is no staging site.
 - Never commit `.env` or any Stripe key. This repo is public.
 - Do not delete or rename the `empowerdreams` Netlify project: online giving depends on it.
 

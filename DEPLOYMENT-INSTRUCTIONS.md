@@ -1,14 +1,16 @@
 # How to publish the Empower Dreams website
 
-Version: 2026-12-13
+Version: 2026-12-13 rev 2
 
 ## The short version
 
 1. Changes are made and merged in **`stopacar55/empower-dreams-website`**, the primary repository.
-2. The live site still builds from the old org repository, `Empower-Dreams/empower-dreams-website`.
-   So after a merge, `main` is copied there. **That copy is what publishes the change.**
-3. Once the domain moves to Paul's own Netlify project (last section), step 2 goes away and a merge
-   publishes by itself.
+2. **A merge updates the giving service at once.** It runs on Paul's `empowerdreams` Netlify
+   project, which builds from the primary repository (linked 2026-12-13).
+3. The public pages still build from the old org repository, `Empower-Dreams/empower-dreams-website`.
+   So after a merge, `main` is copied there. **That copy is what publishes the pages.**
+4. Once the domain moves to Paul's own Netlify project (last section), step 3 goes away and a merge
+   publishes everything by itself.
 
 ## Make a change
 
@@ -25,7 +27,15 @@ gh pr create --repo stopacar55/empower-dreams-website --base main
 
 `main` requires one approving review. Approve the pull request as `stopacar29`, then merge it.
 
-## Publish it (interim step)
+**If the change touches the donate page or anything in `netlify/`,** publish it straight after
+merging. Until then the giving service runs the new version while the public donate page is still
+the old one.
+
+Each merge also uses 15 of the 300 monthly credits on the Netlify Free plan. If the credits run out,
+Netlify pauses the project until the next billing period, and online giving stops with it. Group
+small changes into one pull request where you can.
+
+## Publish the pages (interim step)
 
 Publishing needs Paul's yes each time.
 
@@ -59,18 +69,15 @@ and open <https://empowerdreams.org/donate> to confirm that the giving form load
 
 This removes the interim step. Brent is not needed.
 
-1. In Netlify, open the `empowerdreams` project and link it to
-   `stopacar55/empower-dreams-website`, branch `main`. Confirm that the Stripe variables are still
-   there and that <https://empowerdreams.netlify.app/donate> shows the giving form.
-2. Open a Netlify support ticket asking them to release `empowerdreams.org` from the other team's
+1. **Done 2026-12-13:** the `empowerdreams` project is linked to `stopacar55/empower-dreams-website`,
+   branch `main`. To open that project, sign in to Netlify with GitHub `stopacar29` and look for
+   "stopacar29's team". The `stopacar55` login opens a different team.
+2. Decide whether the Free plan's 300 credits are enough for the whole site, or upgrade first.
+3. Open a Netlify support ticket asking them to release `empowerdreams.org` from the other team's
    project. Prove ownership with a TXT record named `verified-for-netlify` in the domain's GoDaddy
    DNS, with the value support asks for. Ask them to agree a time for the release.
-3. As soon as it is released, add `empowerdreams.org` and `www.empowerdreams.org` to the
+4. As soon as it is released, add `empowerdreams.org` and `www.empowerdreams.org` to the
    `empowerdreams` project. Leave the Microsoft email records in GoDaddy alone.
-4. Check the site, HTTPS and the giving form.
-5. Update this guide, `CLAUDE.md`, the `add-blog-post` skill and `docs/DONATIONS.md`, and remove
+5. Check the site, HTTPS and the giving form.
+6. Update this guide, `CLAUDE.md`, the `add-blog-post` skill and `docs/DONATIONS.md`, and remove
    the `upstream` remote.
-
-After step 1 and before step 3, the two projects build from different repositories: a merge updates
-the giving service at once, while the public pages wait for the copy. Publish any donate-page change
-straight after merging it.
