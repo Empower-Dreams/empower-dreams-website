@@ -1254,3 +1254,340 @@
 .blog-post-footer .btn-primary:hover::after {
     left: 100%;
 }
+
+/* =============================================
+   DONATE FORM (Stripe)
+   ============================================= */
+
+.donate-form { display: block; }
+
+.df-step { border: 0; padding: 0; margin: 0; min-width: 0; }
+
+.df-field { margin-bottom: 18px; }
+
+.df-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-dark);
+    margin-bottom: 8px;
+}
+
+.df-label small {
+    font-weight: 400;
+    color: var(--color-text-light);
+}
+
+.donate-form input[type="text"],
+.donate-form input[type="email"],
+.donate-form input[type="tel"],
+.donate-form select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--color-border);
+    border-radius: 10px;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    color: var(--color-dark);
+    background: #fff;
+    transition: var(--transition);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.donate-form select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+}
+
+.donate-form input:focus,
+.donate-form select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(232, 137, 28, 0.15);
+}
+
+.donate-form input[aria-invalid="true"] {
+    border-color: #dc2626;
+}
+
+.df-stack { margin-top: 10px; }
+.df-detail { margin-top: 10px; }
+
+.df-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.df-row-3 { grid-template-columns: 2fr 1fr 1fr; }
+
+/* One-time / Monthly toggle */
+.df-segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--color-bg-cream);
+    border-radius: 50px;
+    padding: 4px;
+}
+
+.df-segmented label { position: relative; }
+
+.df-segmented input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.df-segmented span {
+    display: block;
+    text-align: center;
+    padding: 10px 12px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.df-segmented input:checked + span {
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+}
+
+.df-segmented input:focus-visible + span {
+    box-shadow: 0 0 0 3px rgba(232, 137, 28, 0.35);
+}
+
+/* Amount chips */
+.df-amounts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.df-amount {
+    padding: 12px 8px;
+    border: 2px solid var(--color-border);
+    border-radius: 10px;
+    background: #fff;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-dark);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.df-amount:hover { border-color: var(--color-primary-light); }
+
+.df-amount.selected {
+    border-color: var(--color-primary);
+    background: rgba(232, 137, 28, 0.08);
+    color: var(--color-primary-dark);
+}
+
+.df-amount-input { position: relative; }
+
+.df-currency {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 600;
+    color: var(--color-text-light);
+}
+
+.df-amount-input input { padding-left: 30px !important; }
+
+/* Cover-fees checkbox */
+.df-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--color-bg-warm);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--color-text);
+    cursor: pointer;
+    margin-bottom: 8px;
+}
+
+.df-check input {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    margin-top: 2px;
+    accent-color: var(--color-primary);
+}
+
+.df-check em {
+    font-style: normal;
+    color: var(--color-text-light);
+    white-space: nowrap;
+}
+
+.df-subhead {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-light);
+    margin: 28px 0 16px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+}
+
+/* Messages */
+.df-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    margin: 4px 0 14px;
+}
+
+.df-notice {
+    background: var(--color-bg-warm);
+    border-left: 4px solid var(--color-primary);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 16px 20px;
+    color: var(--color-text);
+    line-height: 1.6;
+}
+
+.df-notice p { margin: 0; }
+
+.df-submit {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.df-submit[disabled] {
+    opacity: 0.7;
+    cursor: wait;
+    transform: none !important;
+}
+
+.df-secure {
+    margin-top: 14px;
+    font-size: 0.8rem;
+    color: var(--color-text-light);
+    text-align: center;
+    line-height: 1.5;
+}
+
+/* Step 2 */
+.df-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 18px;
+    background: var(--color-bg-warm);
+    border-radius: 10px;
+    margin-bottom: 22px;
+}
+
+.df-summary strong {
+    display: block;
+    font-size: 1.15rem;
+    color: var(--color-dark);
+}
+
+.df-summary span {
+    font-size: 0.88rem;
+    color: var(--color-text-light);
+}
+
+.df-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-primary-dark);
+    cursor: pointer;
+    text-decoration: underline;
+    white-space: nowrap;
+}
+
+.df-payment-element { min-height: 120px; margin-bottom: 8px; }
+
+/* Thank-you page */
+.thankyou-card {
+    max-width: 640px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: var(--radius-lg);
+    padding: 48px 40px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+}
+
+.thankyou-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: rgba(232, 137, 28, 0.12);
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.thankyou-icon svg { width: 36px; height: 36px; }
+
+.thankyou-card h2 { margin-bottom: 12px; }
+
+.thankyou-card p {
+    color: var(--color-text-light);
+    line-height: 1.7;
+    margin-bottom: 14px;
+}
+
+.thankyou-amount {
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    color: var(--color-dark);
+    margin: 12px 0 4px;
+}
+
+.thankyou-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 28px;
+}
+
+@media (max-width: 640px) {
+    .df-row, .df-row-3 { grid-template-columns: 1fr; }
+    .df-amounts { grid-template-columns: repeat(2, 1fr); }
+    .thankyou-card { padding: 32px 22px; }
+}
+
+.btn-outline-dark {
+    background: transparent;
+    color: var(--color-dark);
+    border-color: var(--color-border);
+}
+
+.btn-outline-dark:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary-dark);
+    transform: translateY(-2px);
+}

@@ -1,0 +1,13 @@
+{
+  "name": "empower-dreams-website",
+  "private": true,
+  "description": "empowerdreams.org static site plus the Netlify function that powers the donate page",
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "test": "node --test netlify/lib/*.test.mjs"
+  },
+  "dependencies": {
+    "stripe": "^18.0.0"
+  }
+}
