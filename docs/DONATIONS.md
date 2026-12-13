@@ -1,6 +1,6 @@
 # Online giving on empowerdreams.org: how it works and how to run it
 
-Version: 2026-12-13
+Version: 2026-12-13 rev 2
 
 The donate page takes gifts directly through Stripe. There is no Jotform or other
 form service in the path any more. This guide covers how the pieces fit together,
@@ -64,16 +64,17 @@ record.
 
 ### 3.2 Netlify
 
-Two Netlify projects build the site. As of this version both build from the old org repository,
-`Empower-Dreams/empower-dreams-website`, so a change merged in the primary repository,
-`stopacar55/empower-dreams-website`, reaches them only when `main` is copied across. See
-[DEPLOYMENT-INSTRUCTIONS.md](../DEPLOYMENT-INSTRUCTIONS.md) for that step and for the plan to
-move the domain to the `empowerdreams` project:
+Two Netlify projects build the site, each from its own repository:
 
-| Project | Netlify team | Role |
-|---|---|---|
-| `empower-dreams-website` | Sedoro (Paul has no access) | Serves empowerdreams.org |
-| `empowerdreams` | stopacar29's team (sign in to Netlify with GitHub **stopacar29**) | Holds the Stripe keys and creates the payments |
+| Project | Netlify team | Builds from | Role |
+|---|---|---|---|
+| `empower-dreams-website` | Sedoro (Paul has no access) | the old org repository, `Empower-Dreams/empower-dreams-website` | Serves empowerdreams.org |
+| `empowerdreams` | stopacar29's team (sign in to Netlify with GitHub **stopacar29**) | the primary repository, `stopacar55/empower-dreams-website` | Holds the Stripe keys and creates the payments |
+
+A merge in the primary repository updates the giving service within minutes. The public donate page
+changes only when `main` is copied to the org repository. See
+[DEPLOYMENT-INSTRUCTIONS.md](../DEPLOYMENT-INSTRUCTIONS.md) for that step and for the plan to move
+the domain to the `empowerdreams` project.
 
 On empowerdreams.org the donate page calls `/api/give`. A rule in `netlify.toml`
 passes that request to `https://empowerdreams.netlify.app/api/donate`, where the keys
@@ -92,8 +93,13 @@ variables**):
 | `STRIPE_MONTHLY_PRODUCT_ID` | no | leave unset; the function creates a "Monthly Gift" product the first time it needs one |
 
 Mark the secret key as containing a secret value, and give both keys a value for the
-**Production** deploy context only, so preview builds never hold live keys. A changed
-variable takes effect at the next deploy.
+**Production** deploy context only, so preview builds never hold live keys. (Both were cut back to
+Production only on 2026-12-13.) The donate page on a pull request preview therefore shows the
+"temporarily unavailable" notice, which is expected.
+
+A changed variable takes effect at the next deploy. After that deploy, open the live donate page,
+fill in the form and continue to the card step: the card fields appear only if the secret key works.
+Stop there and nothing is charged, though Stripe keeps an incomplete payment for a day or so.
 
 Until both required keys are set, the donate page shows a polite "temporarily
 unavailable" notice instead of the form. Nothing breaks, but no gifts can be taken.
@@ -146,8 +152,8 @@ depends on the dashboard email settings in section 3.1).
 1. Set the **live** keys on the `empowerdreams` project (section 3.2). Do this before
    merging, or the donate page shows the "temporarily unavailable" notice.
 2. Merge the PR in the primary repository, then publish it as described in
-   [DEPLOYMENT-INSTRUCTIONS.md](../DEPLOYMENT-INSTRUCTIONS.md). Both Netlify projects build,
-   install the Stripe library and publish within a few minutes. Then open <https://empowerdreams.org/donate>
+   [DEPLOYMENT-INSTRUCTIONS.md](../DEPLOYMENT-INSTRUCTIONS.md). The merge updates the giving
+   service and the publish step updates the page, each within a few minutes. Then open <https://empowerdreams.org/donate>
    and check that the form appears.
 3. Make one real $1 gift each way (one-time and monthly), confirm both in the live
    Stripe dashboard, then refund the one-time gift and cancel the test subscription
