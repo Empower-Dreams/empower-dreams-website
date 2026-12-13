@@ -1,54 +1,76 @@
-# How to Deploy the Empower Dreams Website
+# How to publish the Empower Dreams website
 
-Hi Paul! Here's how to make the website live at empowerdreams.org.
+Version: 2026-12-13
 
-## Option A: GitHub Pages (Recommended — Free)
+## The short version
 
-### Step 1: Accept the GitHub Invitation
-- You should have received an email invitation to collaborate on the repository
-- Click the link to accept access to `bsvor/empower-dreams-website`
+1. Changes are made and merged in **`stopacar55/empower-dreams-website`**, the primary repository.
+2. The live site still builds from the old org repository, `Empower-Dreams/empower-dreams-website`.
+   So after a merge, `main` is copied there. **That copy is what publishes the change.**
+3. Once the domain moves to Paul's own Netlify project (last section), step 2 goes away and a merge
+   publishes by itself.
 
-### Step 2: Enable GitHub Pages
-1. Go to https://github.com/bsvor/empower-dreams-website/settings/pages
-2. Under **Source**, select **Deploy from a branch**
-3. Select the **main** branch and **/ (root)** folder
-4. Click **Save**
-5. The site will be live within a few minutes at a temporary GitHub URL
+## Make a change
 
-### Step 3: Connect Your Custom Domain
-1. On the same GitHub Pages settings page, enter your domain (e.g. `empowerdreams.org`) in the **Custom domain** field and click **Save**
-2. Go to your domain registrar (wherever you bought empowerdreams.org) and update the DNS settings:
+```bash
+git checkout main
+git fetch origin
+git fetch upstream
+git merge --ff-only origin/main
+git checkout -b pas/<short-description>
+# edit, review, commit
+git push -u origin pas/<short-description>
+gh pr create --repo stopacar55/empower-dreams-website --base main
+```
 
-   **For the root domain (empowerdreams.org):**
-   Add these A records:
-   ```
-   185.199.108.153
-   185.199.109.153
-   185.199.110.153
-   185.199.111.153
-   ```
+`main` requires one approving review. Approve the pull request as `stopacar29`, then merge it.
 
-   **For www (www.empowerdreams.org):**
-   Add a CNAME record:
-   ```
-   www -> bsvor.github.io
-   ```
+## Publish it (interim step)
 
-3. Back on the GitHub Pages settings, check **Enforce HTTPS** (may take a few minutes to become available)
+Publishing needs Paul's yes each time.
 
-### Step 4: Wait for DNS
-- DNS changes can take up to 24-48 hours to propagate, but usually work within an hour
-- Once propagated, your site will be live at your domain with HTTPS
+First check that the org repository has nothing the primary one lacks:
 
-## Option B: Netlify (Alternative — Also Free)
+```bash
+git fetch origin
+git fetch upstream
+git log --oneline origin/main..upstream/main
+```
 
-1. Go to https://netlify.com and sign up with your GitHub account
-2. Click **Add new site** > **Import an existing project**
-3. Select the `empower-dreams-website` repository
-4. Leave build settings blank (no build command needed)
-5. Click **Deploy**
-6. Go to **Domain settings** > **Add custom domain** and follow the DNS instructions Netlify provides
+No output means it is safe to continue. If commits are listed, something was merged in the org
+repository directly: bring those commits into the primary repository with a pull request first.
 
-## Need Help?
+Then see what is about to go live, and copy it. The org repository accepts changes from
+`stopacar29`, not `stopacar55`, so switch accounts for the push and switch back:
 
-If you run into any issues, feel free to reach out to Brent.
+```bash
+git log --oneline upstream/main..origin/main
+gh auth switch --user stopacar29
+git push upstream origin/main:main
+gh auth switch --user stopacar55
+```
+
+Never add `--force`. If the push is refused, stop and repeat the check above.
+
+The site updates within a few minutes. Open <https://empowerdreams.org> and look at what changed,
+and open <https://empowerdreams.org/donate> to confirm that the giving form loads.
+
+## Moving the domain to Paul's Netlify project
+
+This removes the interim step. Brent is not needed.
+
+1. In Netlify, open the `empowerdreams` project and link it to
+   `stopacar55/empower-dreams-website`, branch `main`. Confirm that the Stripe variables are still
+   there and that <https://empowerdreams.netlify.app/donate> shows the giving form.
+2. Open a Netlify support ticket asking them to release `empowerdreams.org` from the other team's
+   project. Prove ownership with a TXT record named `verified-for-netlify` in the domain's GoDaddy
+   DNS, with the value support asks for. Ask them to agree a time for the release.
+3. As soon as it is released, add `empowerdreams.org` and `www.empowerdreams.org` to the
+   `empowerdreams` project. Leave the Microsoft email records in GoDaddy alone.
+4. Check the site, HTTPS and the giving form.
+5. Update this guide, `CLAUDE.md`, the `add-blog-post` skill and `docs/DONATIONS.md`, and remove
+   the `upstream` remote.
+
+After step 1 and before step 3, the two projects build from different repositories: a merge updates
+the giving service at once, while the public pages wait for the copy. Publish any donate-page change
+straight after merging it.

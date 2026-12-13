@@ -7,18 +7,19 @@ description: Add a new blog post to the EmpowerDreams.org website — turning ra
 
 This skill captures the proven workflow for adding a new entry to the EmpowerDreams.org blog. The site is a static HTML site. Each blog entry is a standalone HTML file in `/blog/`, plus a card on `/blog.html`.
 
-## Which repo is which (verified 2026-08-26)
+## Which repo is which (decided 2026-12-13)
 
-- **Source of truth: the org repo `Empower-Dreams/empower-dreams-website`** (`main` branch).
-  **Netlify auto-deploys empowerdreams.org from it** — a merge to org `main` is live within
-  minutes. (The old `bsvor/empower-dreams-website` GitHub Pages setup is retired.)
-- **`stopacar55/empower-dreams-website` is Paul's fork** — feature branches (`pas/*`) are pushed
-  here (`origin` in the local clone; `upstream` points at the org repo).
-- **PRs target the org repo**, e.g.
-  `gh pr create --repo Empower-Dreams/empower-dreams-website --base main ...`
-  Paul can merge them himself under his **`stopacar29`** account, so publication is
-  self-service: branch → PR → Paul merges → Netlify deploys.
-- Start every change from current org main: `git fetch upstream` then branch off `upstream/main`.
+- **Primary repo: `stopacar55/empower-dreams-website`** (`origin` in the local clone). Feature
+  branches (`pas/*`) and pull requests both go here:
+  `gh pr create --repo stopacar55/empower-dreams-website --base main ...`
+- **`Empower-Dreams/empower-dreams-website` is the old org repo** (`upstream`). Do not open pull
+  requests there. The live site still builds from its `main`, so a merged post goes live only when
+  `main` is copied across. That publishes, so get Paul's explicit yes first. Steps:
+  `DEPLOYMENT-INSTRUCTIONS.md` in the project root.
+- Start every change from current primary main: `git fetch origin` then branch off `origin/main`.
+- `dev/blog.py` in `~/Claude/EDSocialMedia` was written for the old arrangement. Before using its
+  `pr` or `merge` commands, check `ORG_REPO` near the top of the file: if it still names
+  `Empower-Dreams/...`, use only `build` and `latest`, and do the git steps by hand.
 
 ## What you need from the user
 
@@ -51,7 +52,7 @@ empower-dreams-website/
 - **Never push to `main`.** Always create or work on a `pas/<short-description>` branch.
 - **Before any `git commit`, show the user `git status` and `git diff --staged` and wait for their explicit go-ahead.**
 - **Never run `git push --force` or `--force-with-lease`.**
-- Read the project's `CLAUDE.md` if present. (Currently the standing rules also live in `ChangeNotes` at the project root.)
+- Read the project's `CLAUDE.md`.
 
 If you're on `main` when this skill is invoked, create a new branch first:
 ```
@@ -193,7 +194,7 @@ The home page (`index.html`) features the newest blog post in its **Latest Updat
 
 Whenever a post is added, the block must be regenerated so it shows the newest card on `blog.html` (by date): date in the label, card title as the heading, the card's excerpt, a "Read the Story" button to the post, a "More Updates" button to `blog.html`, and the card image linked to the post.
 
-- **Automated path (preferred):** `python3 dev/blog.py build <post dir>` in `~/Claude/EDSocialMedia` does this as part of the build, and `pr` commits `index.html` with the post. To refresh the block on its own (on whatever branch this clone is on): `python3 ~/Claude/EDSocialMedia/dev/blog.py latest`.
+- **Automated path (preferred):** `python3 dev/blog.py build <post dir>` in `~/Claude/EDSocialMedia` does this as part of the build; commit `index.html` with the post. To refresh the block on its own (on whatever branch this clone is on): `python3 ~/Claude/EDSocialMedia/dev/blog.py latest`.
 - **By hand:** replace everything between the two markers, keeping the markers and the same structure as the existing block. Only do this if the new post is the newest by date.
 
 Include `index.html` in the diff you show and in the commit.
@@ -232,10 +233,10 @@ A typical handoff message:
 > ```
 > Tell me to proceed when you're ready and I'll stage, commit, and push.
 
-After the go-ahead: push the branch to `origin` (the fork) and open the PR **against the org
-repo** (`gh pr create --repo Empower-Dreams/empower-dreams-website --base main`). Remind Paul
-he can merge it himself as `stopacar29`, and that Netlify deploys the post to
-empowerdreams.org automatically once merged.
+After the go-ahead: push the branch to `origin` and open the PR **in the primary repo**
+(`gh pr create --repo stopacar55/empower-dreams-website --base main`). Once it is merged, tell Paul
+the post is not live yet, and ask for his yes to publish it by following
+`DEPLOYMENT-INSTRUCTIONS.md`.
 
 ## Edge cases & gotchas
 

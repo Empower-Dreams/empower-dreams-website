@@ -1,6 +1,6 @@
 # Online giving on empowerdreams.org: how it works and how to run it
 
-Version: 2026-12-12 rev 3
+Version: 2026-12-13
 
 The donate page takes gifts directly through Stripe. There is no Jotform or other
 form service in the path any more. This guide covers how the pieces fit together,
@@ -64,7 +64,11 @@ record.
 
 ### 3.2 Netlify
 
-Two Netlify projects build this repository, and both rebuild on every merge to `main`:
+Two Netlify projects build the site. As of this version both build from the old org repository,
+`Empower-Dreams/empower-dreams-website`, so a change merged in the primary repository,
+`stopacar55/empower-dreams-website`, reaches them only when `main` is copied across. See
+[DEPLOYMENT-INSTRUCTIONS.md](../DEPLOYMENT-INSTRUCTIONS.md) for that step and for the plan to
+move the domain to the `empowerdreams` project:
 
 | Project | Netlify team | Role |
 |---|---|---|
@@ -94,9 +98,9 @@ variable takes effect at the next deploy.
 Until both required keys are set, the donate page shows a polite "temporarily
 unavailable" notice instead of the form. Nothing breaks, but no gifts can be taken.
 
-If Paul later gets access to the Sedoro project, the keys can move there: set them on
-that project, then change `/api/give` to `/api/donate` in `donate.js` and
-`donate-thank-you.html` and remove the rule from `netlify.toml`.
+Once empowerdreams.org is served by the `empowerdreams` project itself, the pass-through is no
+longer needed, though it keeps working. To simplify, change `/api/give` to `/api/donate` in
+`donate.js` and `donate-thank-you.html`, then remove the rule from `netlify.toml`.
 
 ## 4. Testing locally
 
@@ -141,8 +145,9 @@ depends on the dashboard email settings in section 3.1).
 
 1. Set the **live** keys on the `empowerdreams` project (section 3.2). Do this before
    merging, or the donate page shows the "temporarily unavailable" notice.
-2. Merge the PR to the org repo's `main`. Both Netlify projects build, install the Stripe
-   library and publish within a few minutes. Then open <https://empowerdreams.org/donate>
+2. Merge the PR in the primary repository, then publish it as described in
+   [DEPLOYMENT-INSTRUCTIONS.md](../DEPLOYMENT-INSTRUCTIONS.md). Both Netlify projects build,
+   install the Stripe library and publish within a few minutes. Then open <https://empowerdreams.org/donate>
    and check that the form appears.
 3. Make one real $1 gift each way (one-time and monthly), confirm both in the live
    Stripe dashboard, then refund the one-time gift and cancel the test subscription
