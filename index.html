@@ -32,19 +32,33 @@
         </div>
     </nav>
 
-    <!-- Hero Section -->
+    <!-- Hero Section: the photo, the lettering, then the same people again in front of the lettering -->
     <header class="hero">
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <p class="hero-tagline fade-up">Celebrating 15 Years &middot; Faith in Action Across the Globe</p>
-            <h1 class="hero-title fade-up delay-1">Identify, nurture, and resource highly effective discipleship and evangelism partnerships to grow the body of Christ.</h1>
-            <div class="hero-buttons fade-up delay-2">
-                <a href="donate.html" class="btn btn-primary">Give Today</a>
-                <a href="#mission-video" class="btn btn-outline">Watch Our Story</a>
+        <div class="hero-photo">
+            <div class="hero-stage">
+                <picture>
+                    <source media="(max-width: 768px)" srcset="images/hero/leadership-phone.webp" width="1200" height="802">
+                    <img class="hero-layer" src="images/hero/leadership.webp" width="2000" height="1125" data-source="real-derived" alt="The twelve members of the Empower Dreams leadership group, standing together at their fifteen-year celebration" fetchpriority="high">
+                </picture>
+                <div class="hero-shade"></div>
+                <p class="hero-lettering">Fifteen Years</p>
+                <picture>
+                    <source media="(max-width: 768px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+                    <img class="hero-layer hero-people" src="images/hero/leadership-cutout.webp" width="2000" height="1125" data-source="real-cutout" alt="" aria-hidden="true">
+                </picture>
             </div>
         </div>
-        <div class="hero-scroll-indicator">
-            <div class="scroll-arrow"></div>
+        <div class="hero-message">
+            <div class="container hero-message-grid">
+                <div>
+                    <p class="hero-tagline">Celebrating 15 Years &middot; Faith in Action Across the Globe</p>
+                    <h1 class="hero-title">Identify, nurture, and resource highly effective discipleship and evangelism partnerships to grow the body of Christ.</h1>
+                </div>
+                <div class="hero-buttons">
+                    <a href="donate.html" class="btn btn-primary">Give Today</a>
+                    <a href="#mission-video" class="btn btn-secondary">Watch Our Story</a>
+                </div>
+            </div>
         </div>
     </header>
 

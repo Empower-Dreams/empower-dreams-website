@@ -1,0 +1,79 @@
+{
+  "images": {
+    "../../PicturesForClaude/Leadership2026-full.jpeg": {
+      "added": "2026-12-16T11:27:02-06:00",
+      "kind": "real",
+      "sealed": ".imagery/originals/87345c9c5031a733.jpeg",
+      "sha256": "87345c9c5031a7339cc3dab1c6d8f32d7d34b0326c5b47d9d1fb427de2ad0531",
+      "size": [
+        4032,
+        3024
+      ]
+    },
+    "images/hero/leadership-cutout.webp": {
+      "added": "2026-12-16T11:27:38-06:00",
+      "coverage": 0.459,
+      "drift": 3.74,
+      "est_usd": 0.0709,
+      "kind": "real-cutout",
+      "outline_model": "gemini-nano-banana-3",
+      "parent": "images/hero/leadership.webp",
+      "parent_sha256": "1daea96aa7d1c797f623a8dc022f77aa556421113ebc686b5ab4fe7bd41e3776",
+      "sha256": "61291f7b33be181754d4fe4d81765dbc4a3b6cbf59760278d9fb47ae5736faee",
+      "size": [
+        2000,
+        1125
+      ],
+      "subject": "the entire group of people standing together"
+    },
+    "images/hero/leadership-phone.webp": {
+      "added": "2026-12-16T11:28:15-06:00",
+      "kind": "real-derived",
+      "ops": {
+        "box": [
+          0,
+          328,
+          4032,
+          3024
+        ],
+        "quality": 78,
+        "size": [
+          1200,
+          802
+        ]
+      },
+      "parent": "../../PicturesForClaude/Leadership2026-full.jpeg",
+      "parent_sha256": "87345c9c5031a7339cc3dab1c6d8f32d7d34b0326c5b47d9d1fb427de2ad0531",
+      "sha256": "a8480be99387cb2dda4c71276513c31b405c60e569d071cc7bf2957bc6692f95",
+      "size": [
+        1200,
+        802
+      ]
+    },
+    "images/hero/leadership.webp": {
+      "added": "2026-12-16T11:27:02-06:00",
+      "kind": "real-derived",
+      "ops": {
+        "box": [
+          0,
+          328,
+          4032,
+          2596
+        ],
+        "quality": 80,
+        "size": [
+          2000,
+          1125
+        ]
+      },
+      "parent": "../../PicturesForClaude/Leadership2026-full.jpeg",
+      "parent_sha256": "87345c9c5031a7339cc3dab1c6d8f32d7d34b0326c5b47d9d1fb427de2ad0531",
+      "sha256": "1daea96aa7d1c797f623a8dc022f77aa556421113ebc686b5ab4fe7bd41e3776",
+      "size": [
+        2000,
+        1125
+      ]
+    }
+  },
+  "version": 1
+}
