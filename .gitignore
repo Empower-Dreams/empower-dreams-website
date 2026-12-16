@@ -15,3 +15,7 @@ node_modules/
 .env.*
 !.env.example
 deno.lock
+
+# layered-website skill: full-size originals and rejected tries stay on this Mac (public repo)
+.imagery/originals/
+.imagery/rejected/

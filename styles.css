@@ -312,88 +312,119 @@ h1, h2, h3, h4 {
 }
 
 /* --- Hero --- */
-.hero {
+/* Layers, back to front: photo, shade, lettering, cutout of the same people.
+   The photo and the cutout must always share one size and position. */
+.hero-photo {
     position: relative;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: max(44vw, calc(100svh - 250px));  /* on wide screens, trim the legs so the message shows */
     overflow: hidden;
+    background: var(--color-dark);
 }
 
-.hero::before {
-    content: '';
+.hero-stage {
+    position: absolute;
+    inset: 0 0 auto 0;
+    aspect-ratio: 16 / 9;
+    isolation: isolate;
+}
+
+.hero-layer {
     position: absolute;
     inset: 0;
-    background:
-        radial-gradient(circle at 20% 80%, rgba(232, 137, 28, 0.15) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, rgba(232, 137, 28, 0.1) 0%, transparent 50%);
+    width: 100%;
+    height: 100%;
 }
 
-.hero-overlay {
+.hero-shade {
     position: absolute;
     inset: 0;
-    background: url('data:image/svg+xml,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g fill="%23ffffff" fill-opacity="0.03"><path d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/></g></g></svg>');
-    opacity: 0.5;
+    background: linear-gradient(to bottom, rgba(24, 18, 14, 0.78) 0%, rgba(24, 18, 14, 0.6) 28%, rgba(24, 18, 14, 0.45) 44%, rgba(24, 18, 14, 0) 66%);
 }
 
-.hero-content {
-    position: relative;
+.hero-lettering {
+    position: absolute;
+    top: 13.5vw;
+    left: 0;
+    right: 0;
     text-align: center;
-    max-width: 800px;
-    padding: 0 24px;
-    z-index: 2;
+    font-family: var(--font-sans);
+    font-size: 12vw;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    white-space: nowrap;
+    color: #faf8f5;
+}
+
+.hero-message {
+    background: var(--color-bg-warm);
+    padding: 40px 0 48px;
+}
+
+.hero-message-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px 64px;
+    align-items: end;
 }
 
 .hero-tagline {
     font-family: var(--font-sans);
     font-size: 0.85rem;
     font-weight: 700;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--color-primary);
-    margin-bottom: 24px;
+    color: #a3520a;
+    margin-bottom: 12px;
 }
 
 .hero-title {
     font-family: var(--font-serif);
-    font-size: clamp(1.8rem, 4vw, 3rem);
-    font-weight: 600;
-    color: #fff;
+    font-size: clamp(1.5rem, 2.3vw, 2.1rem);
+    font-weight: 400;
+    color: var(--color-dark);
     line-height: 1.35;
-    margin-bottom: 40px;
-    font-style: italic;
+    max-width: 32em;
 }
 
 .hero-buttons {
     display: flex;
     gap: 16px;
-    justify-content: center;
     flex-wrap: wrap;
 }
 
-.hero-scroll-indicator {
-    position: absolute;
-    bottom: 40px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2;
+@media (max-width: 1024px) {
+    .hero-message-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
-.scroll-arrow {
-    width: 28px;
-    height: 28px;
-    border-right: 2px solid rgba(255,255,255,0.4);
-    border-bottom: 2px solid rgba(255,255,255,0.4);
-    transform: rotate(45deg);
-    animation: scrollBounce 2s infinite;
-}
+@media (max-width: 768px) {
+    /* The menu gets its own strip, the photo keeps its shape, the lettering sits above the heads */
+    .hero-photo {
+        padding-top: 72px;
+        aspect-ratio: auto;
+        max-height: none;
+    }
 
-@keyframes scrollBounce {
-    0%, 20%, 50%, 80%, 100% { transform: rotate(45deg) translateY(0); }
-    40% { transform: rotate(45deg) translateY(8px); }
-    60% { transform: rotate(45deg) translateY(4px); }
+    .hero-stage {
+        position: relative;
+        aspect-ratio: 1200 / 802;
+    }
+
+    .hero-people {
+        display: none;
+    }
+
+    .hero-shade {
+        background: linear-gradient(to bottom, rgba(24, 18, 14, 0.65) 0%, rgba(24, 18, 14, 0.55) 27%, rgba(24, 18, 14, 0) 40%);
+    }
+
+    .hero-lettering {
+        top: 10.4vw;
+    }
 }
 
 /* --- Stats Bar --- */
@@ -1103,10 +1134,6 @@ h1, h2, h3, h4 {
 
     .nav-toggle.active span:nth-child(3) {
         transform: rotate(-45deg) translate(5px, -5px);
-    }
-
-    .hero-title {
-        font-size: clamp(1.5rem, 5vw, 2.2rem);
     }
 
     .stats-grid {
