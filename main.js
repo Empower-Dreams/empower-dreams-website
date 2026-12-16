@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 video.src = placeholder.dataset.videoSrc;
                 video.controls = true;
                 video.playsInline = true;
-                video.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;background:#000;';
+                video.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;';
                 wrapper.innerHTML = '';
                 wrapper.appendChild(video);
                 video.focus();
