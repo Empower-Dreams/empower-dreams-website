@@ -72,10 +72,23 @@ document.addEventListener('DOMContentLoaded', () => {
         containerObserver.observe(container);
     });
 
-    // --- Video placeholders: click to load iframe (YouTube or Vimeo) ---
+    // --- Video placeholders: click to load the player (own MP4, YouTube or Vimeo) ---
     document.querySelectorAll('.video-placeholder').forEach(placeholder => {
         placeholder.addEventListener('click', () => {
             const wrapper = placeholder.parentElement;
+            if (placeholder.dataset.videoSrc) {
+                const video = document.createElement('video');
+                video.src = placeholder.dataset.videoSrc;
+                video.controls = true;
+                video.playsInline = true;
+                video.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;background:#000;';
+                wrapper.innerHTML = '';
+                wrapper.appendChild(video);
+                video.focus();
+                // If the browser blocks autoplay, the controls are there to start it
+                video.play().catch(() => {});
+                return;
+            }
             const iframe = document.createElement('iframe');
             if (placeholder.dataset.videoId) {
                 iframe.src = 'https://www.youtube-nocookie.com/embed/' + placeholder.dataset.videoId + '?autoplay=1&rel=0';
